@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>E-Learning System – Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0a0a0f;--surface:#13131a;--card:#1a1a26;--border:#2a2a3d;--accent:#7c5cfc;--accent2:#fc5c7d;--accent3:#5cf4d0;--gold:#f5c842;--text:#eeeef5;--muted:#8888aa;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 0;position:fixed;top:0;left:0;height:100vh;z-index:50;}
+.logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;padding:0 1.5rem;margin-bottom:2rem;}
+.nav-item{display:flex;align-items:center;gap:0.8rem;padding:0.75rem 1.5rem;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;transition:all 0.2s;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover,.nav-item.active{background:rgba(124,92,252,0.1);color:var(--text);border-right:3px solid var(--accent);}
+.nav-item .icon{font-size:1.1rem;width:24px;text-align:center;}
+.nav-sep{height:1px;background:var(--border);margin:1rem 1.5rem;}
+.sidebar-user{margin-top:auto;padding:1rem 1.5rem;display:flex;align-items:center;gap:0.8rem;border-top:1px solid var(--border);}
+.avatar-lg{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;flex-shrink:0;}
+.main{margin-left:240px;flex:1;padding:2rem;max-width:900px;}
+.page-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;margin-bottom:1.5rem;}
+
+.profile-header{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;display:flex;gap:2rem;align-items:center;margin-bottom:1.5rem;}
+.big-avatar{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:900;flex-shrink:0;}
+.profile-name{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;}
+.profile-email{color:var(--muted);font-size:0.88rem;margin:0.3rem 0;}
+.profile-badge{display:inline-block;background:rgba(124,92,252,0.15);border:1px solid rgba(124,92,252,0.3);color:var(--accent);padding:0.25rem 0.8rem;border-radius:20px;font-size:0.75rem;font-weight:700;}
+
+.cards-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-bottom:1.5rem;}
+.mini-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;text-align:center;}
+.mini-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;}
+.mini-label{font-size:0.78rem;color:var(--muted);margin-top:0.2rem;}
+
+.section-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.2rem;}
+.section-box h3{font-size:1rem;font-weight:700;margin-bottom:1.2rem;padding-bottom:0.8rem;border-bottom:1px solid var(--border);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.form-group label{display:block;font-size:0.8rem;color:var(--muted);font-weight:600;margin-bottom:0.4rem;}
+.form-group input,.form-group select{width:100%;padding:0.7rem 1rem;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);}
+.btn{padding:0.65rem 1.5rem;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:700;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+.saved-msg{color:var(--accent3);font-size:0.82rem;margin-left:1rem;display:none;}
+
+.skill-tag{display:inline-block;background:rgba(124,92,252,0.12);border:1px solid rgba(124,92,252,0.25);color:var(--accent);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.8rem;margin:0.3rem;}
+
+@media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;padding:1rem;}.cards-row{grid-template-columns:repeat(2,1fr);}.form-row{grid-template-columns:1fr;}.profile-header{flex-direction:column;text-align:center;}}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="logo">E-Learning System</div>
+  <a class="nav-item" href="dashboard.html"><span class="icon">🏠</span> Dashboard</a>
+  <a class="nav-item" href="courses.html"><span class="icon">📚</span> All Courses</a>
+  <a class="nav-item" href="quiz.html"><span class="icon">🧠</span> Quizzes</a>
+  <a class="nav-item" href="certificate.html"><span class="icon">🏆</span> Certificates</a>
+  <div class="nav-sep"></div>
+  <a class="nav-item active" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <button class="nav-item" onclick="logout()"><span class="icon">🚪</span> Logout</button>
+  <div class="sidebar-user" id="sidebarUser"></div>
+</div>
+
+<div class="main">
+  <div class="page-title">My Profile</div>
+
+  <div class="profile-header">
+    <div class="big-avatar" id="bigAvatar"></div>
+    <div>
+      <div class="profile-name" id="profileName"></div>
+      <div class="profile-email" id="profileEmail"></div>
+      <div class="profile-badge" id="profileRole"></div>
+      <div style="margin-top:0.8rem;font-size:0.82rem;color:var(--muted)">📍 HIMT, Greater Noida &nbsp;·&nbsp; 🎓 BCA 2023–2026</div>
+    </div>
+  </div>
+
+  <div class="cards-row">
+    <div class="mini-card">
+      <div class="mini-val" id="pcEnrolled" style="color:var(--accent)">0</div>
+      <div class="mini-label">Courses Enrolled</div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-val" id="pcQuizzes" style="color:var(--accent2)">0</div>
+      <div class="mini-label">Quizzes Taken</div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-val" id="pcCerts" style="color:var(--gold)">0</div>
+      <div class="mini-label">Certificates</div>
+    </div>
+  </div>
+
+  <div class="section-box">
+    <h3>✏️ Edit Profile</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input type="text" id="editName"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="editEmail"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Role</label>
+        <select id="editRole"><option>Student</option><option>Working Professional</option><option>Teacher</option></select>
+      </div>
+      <div class="form-group"><label>Phone (Optional)</label><input type="tel" id="editPhone" placeholder="+91 XXXXXXXXXX"/></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+    <span class="saved-msg" id="savedMsg">✅ Profile updated!</span>
+  </div>
+
+  <div class="section-box">
+    <h3>🏅 Skills & Interests</h3>
+    <div id="skillTags"></div>
+    <div style="margin-top:1rem;font-size:0.82rem;color:var(--muted)">Based on your enrolled courses</div>
+  </div>
+
+  <div class="section-box">
+    <h3>📊 Quiz Performance</h3>
+    <div id="quizPerf" style="color:var(--muted);font-size:0.88rem">No quizzes taken yet. <a href="quiz.html" style="color:var(--accent)">Take a quiz →</a></div>
+  </div>
+</div>
+
+<script>
+const user=JSON.parse(localStorage.getItem('ln_user')||'null');
+if(!user) window.location.href='login.html';
+
+function getEnrolled(){try{return JSON.parse(localStorage.getItem('ln_enrolled')||'[]');}catch(e){return[];}}
+function getProgress(){try{return JSON.parse(localStorage.getItem('ln_progress')||'{}');}catch(e){return{};}}
+function getQuizResults(){try{return JSON.parse(localStorage.getItem('ln_quiz_results')||'[]');}catch(e){return[];}}
+
+const ALL_COURSES=[
+  {id:1,title:'Full Stack Web Development',cat:'Web Dev',skills:['HTML','CSS','JavaScript','Node.js']},
+  {id:2,title:'Python for Beginners to Pro',cat:'Programming',skills:['Python','OOP','Data Analysis']},
+  {id:3,title:'DBMS & SQL Mastery',cat:'Database',skills:['SQL','MySQL','DBMS']},
+  {id:4,title:'Android App Development',cat:'Mobile Dev',skills:['Android','Java','SQLite']},
+  {id:5,title:'Machine Learning with Python',cat:'AI & ML',skills:['ML','NumPy','Pandas','Neural Networks']},
+  {id:6,title:'UI/UX Design Fundamentals',cat:'Design',skills:['UI Design','UX','Figma','Prototyping']},
+  {id:7,title:'Java Programming Complete',cat:'Programming',skills:['Java','OOP','JDBC','Multithreading']},
+  {id:8,title:'PHP & MySQL Web Development',cat:'Web Dev',skills:['PHP','MySQL','CRUD','MVC']},
+];
+
+const enrolled=getEnrolled();
+const progress=getProgress();
+const quizResults=getQuizResults();
+
+// Render header
+document.getElementById('bigAvatar').textContent=user.name[0];
+document.getElementById('profileName').textContent=user.name;
+document.getElementById('profileEmail').textContent=user.email;
+document.getElementById('profileRole').textContent=user.role||'Student';
+document.getElementById('sidebarUser').innerHTML=`<div class="avatar-lg">${user.name[0]}</div><div><div style="font-size:.85rem;font-weight:600">${user.name}</div><div style="font-size:.75rem;color:var(--muted)">${user.role||'Student'}</div></div>`;
+
+// Stats
+document.getElementById('pcEnrolled').textContent=enrolled.length;
+document.getElementById('pcQuizzes').textContent=quizResults.length;
+document.getElementById('pcCerts').textContent=enrolled.filter(id=>(progress[id]||0)>=100).length;
+
+// Edit form
+document.getElementById('editName').value=user.name;
+document.getElementById('editEmail').value=user.email;
+document.getElementById('editRole').value=user.role||'Student';
+
+// Skills
+const skills=new Set();
+enrolled.forEach(id=>{const c=ALL_COURSES.find(x=>x.id===id);if(c)c.skills.forEach(s=>skills.add(s));});
+if(skills.size>0){
+  document.getElementById('skillTags').innerHTML=[...skills].map(s=>`<span class="skill-tag">${s}</span>`).join('');
+} else {
+  document.getElementById('skillTags').innerHTML='<span style="color:var(--muted);font-size:0.85rem">Enroll in courses to see your skills</span>';
+}
+
+// Quiz performance
+if(quizResults.length>0){
+  const avg=Math.round(quizResults.reduce((a,b)=>a+b.score,0)/quizResults.length);
+  document.getElementById('quizPerf').innerHTML=`
+    <div style="display:flex;gap:2rem;flex-wrap:wrap">
+      <div><div style="font-size:1.8rem;font-weight:700;color:var(--accent3)">${avg}%</div><div style="font-size:0.78rem;color:var(--muted)">Average Score</div></div>
+      <div><div style="font-size:1.8rem;font-weight:700;color:var(--accent2)">${quizResults.length}</div><div style="font-size:0.78rem;color:var(--muted)">Quizzes Taken</div></div>
+      <div><div style="font-size:1.8rem;font-weight:700;color:var(--gold)">${quizResults.filter(r=>r.score>=80).length}</div><div style="font-size:0.78rem;color:var(--muted)">Scored 80%+</div></div>
+    </div>
+    <div style="margin-top:1rem">
+      ${quizResults.slice(-3).reverse().map(r=>`<div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.85rem"><span>${r.topic}</span><span style="color:${r.score>=80?'var(--accent3)':r.score>=60?'var(--gold)':'var(--accent2)'};font-weight:700">${r.score}%</span></div>`).join('')}
+    </div>`;
+}
+
+function saveProfile(){
+  const name=document.getElementById('editName').value.trim();
+  const email=document.getElementById('editEmail').value.trim();
+  const role=document.getElementById('editRole').value;
+  if(!name||!email) return;
+  const updated={...user,name,email,role};
+  localStorage.setItem('ln_user',JSON.stringify(updated));
+  // Update in users list
+  const users=JSON.parse(localStorage.getItem('ln_users')||'[]');
+  const idx=users.findIndex(u=>u.email===user.email);
+  if(idx>=0){users[idx]={...users[idx],name,email,role};localStorage.setItem('ln_users',JSON.stringify(users));}
+  document.getElementById('savedMsg').style.display='inline';
+  document.getElementById('profileName').textContent=name;
+  document.getElementById('bigAvatar').textContent=name[0];
+  setTimeout(()=>document.getElementById('savedMsg').style.display='none',3000);
+}
+
+function logout(){localStorage.removeItem('ln_user');window.location.href='login.html';}
+</script>
+</body>
+</html>

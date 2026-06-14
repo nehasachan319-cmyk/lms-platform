@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>E-Learning System – Quizzes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0a0a0f;--surface:#13131a;--card:#1a1a26;--border:#2a2a3d;--accent:#7c5cfc;--accent2:#fc5c7d;--accent3:#5cf4d0;--gold:#f5c842;--text:#eeeef5;--muted:#8888aa;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 0;position:fixed;top:0;left:0;height:100vh;z-index:50;}
+.logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;padding:0 1.5rem;margin-bottom:2rem;}
+.nav-item{display:flex;align-items:center;gap:0.8rem;padding:0.75rem 1.5rem;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;transition:all 0.2s;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover,.nav-item.active{background:rgba(124,92,252,0.1);color:var(--text);border-right:3px solid var(--accent);}
+.nav-item .icon{font-size:1.1rem;width:24px;text-align:center;}
+.nav-sep{height:1px;background:var(--border);margin:1rem 1.5rem;}
+.sidebar-user{margin-top:auto;padding:1rem 1.5rem;display:flex;align-items:center;gap:0.8rem;border-top:1px solid var(--border);}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;flex-shrink:0;}
+.main{margin-left:240px;flex:1;padding:2rem;}
+.page-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;margin-bottom:0.3rem;}
+
+/* QUIZ SELECT */
+.quiz-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.2rem;margin-top:1.5rem;}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;cursor:pointer;transition:all 0.25s;text-align:center;}
+.topic-card:hover{transform:translateY(-4px);border-color:var(--accent);}
+.topic-icon{font-size:2.5rem;margin-bottom:0.8rem;}
+.topic-title{font-weight:700;font-size:1rem;margin-bottom:0.4rem;}
+.topic-info{font-size:0.8rem;color:var(--muted);}
+.difficulty{display:inline-block;padding:0.2rem 0.6rem;border-radius:20px;font-size:0.7rem;font-weight:700;margin-top:0.6rem;}
+
+/* QUIZ ENGINE */
+.quiz-engine{display:none;max-width:700px;}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.quiz-topic-name{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;}
+.timer{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0.3rem 0.8rem;font-size:0.9rem;font-weight:600;color:var(--gold);}
+.progress-bar-wrap{background:var(--border);border-radius:4px;height:6px;margin-bottom:1.5rem;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.4s;}
+.question-num{font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem;}
+.question-text{font-size:1.05rem;font-weight:600;line-height:1.5;margin-bottom:1.5rem;}
+.options{display:flex;flex-direction:column;gap:0.7rem;}
+.opt{padding:0.9rem 1.2rem;border-radius:12px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:0.9rem;text-align:left;color:var(--text);font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.opt:hover:not(:disabled){border-color:var(--accent);background:rgba(124,92,252,0.1);}
+.opt.correct{border-color:var(--accent3)!important;background:rgba(92,244,208,0.12)!important;color:var(--accent3);}
+.opt.wrong{border-color:var(--accent2)!important;background:rgba(252,92,125,0.12)!important;color:var(--accent2);}
+.opt:disabled{cursor:default;}
+.feedback{margin-top:1rem;font-size:0.88rem;min-height:1.2rem;}
+.quiz-nav{display:flex;justify-content:flex-end;margin-top:1.5rem;}
+.btn{padding:0.65rem 1.5rem;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:700;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+
+/* RESULT */
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:3rem;text-align:center;max-width:500px;}
+.result-emoji{font-size:4rem;margin-bottom:1rem;}
+.result-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;margin-bottom:0.5rem;}
+.result-score{font-size:3.5rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:1rem 0;}
+.result-sub{color:var(--muted);margin-bottom:2rem;}
+.result-actions{display:flex;gap:1rem;justify-content:center;}
+
+/* HISTORY */
+.history-list{margin-top:2rem;}
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:0.7rem;}
+.hist-topic{font-weight:600;font-size:0.9rem;}
+.hist-score{font-size:1.1rem;font-weight:700;}
+
+@media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;padding:1rem;}}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="logo">E-Learning System</div>
+  <a class="nav-item" href="dashboard.html"><span class="icon">🏠</span> Dashboard</a>
+  <a class="nav-item" href="courses.html"><span class="icon">📚</span> All Courses</a>
+  <a class="nav-item active" href="quiz.html"><span class="icon">🧠</span> Quizzes</a>
+  <a class="nav-item" href="certificate.html"><span class="icon">🏆</span> Certificates</a>
+  <div class="nav-sep"></div>
+  <a class="nav-item" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <button class="nav-item" onclick="logout()"><span class="icon">🚪</span> Logout</button>
+  <div class="sidebar-user" id="sidebarUser"></div>
+</div>
+
+<div class="main">
+  <!-- TOPIC SELECT VIEW -->
+  <div id="topicView">
+    <div class="page-title">Quizzes</div>
+    <div style="color:var(--muted);font-size:0.88rem">Test your knowledge — pick a topic to begin</div>
+    <div class="quiz-topics" id="topicGrid"></div>
+
+    <div class="history-list" id="historySection" style="display:none">
+      <div style="font-weight:700;font-size:1rem;margin-bottom:1rem">📊 Your Quiz History</div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ ENGINE VIEW -->
+  <div id="quizView" class="quiz-engine">
+    <div class="quiz-header">
+      <div class="quiz-topic-name" id="quizTopicName"></div>
+      <div class="timer" id="timerDisplay">⏱ 30s</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="qProgressFill"></div></div>
+    <div class="question-num" id="qNum"></div>
+    <div class="question-text" id="qText"></div>
+    <div class="options" id="qOptions"></div>
+    <div class="feedback" id="qFeedback"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQ()" style="display:none">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- RESULT VIEW -->
+  <div id="resultView" style="display:none;display:none">
+    <div class="result-card" id="resultCard">
+      <div class="result-emoji" id="resultEmoji"></div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-actions">
+        <button class="btn btn-primary" onclick="retryQuiz()">🔄 Try Again</button>
+        <button class="btn btn-ghost" onclick="backToTopics()">← Back to Topics</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const user=JSON.parse(localStorage.getItem('ln_user')||'null');
+if(!user) window.location.href='login.html';
+document.getElementById('sidebarUser').innerHTML=`<div class="avatar">${user.name[0]}</div><div><div style="font-size:.85rem;font-weight:600">${user.name}</div><div style="font-size:.75rem;color:var(--muted)">${user.role||'Student'}</div></div>`;
+
+const QUIZZES={
+  'Web Development':{icon:'💻',color:'#7c5cfc',difficulty:'Beginner',diffColor:'#5cf4d0',questions:[
+    {q:'Which tag is used to create a hyperlink in HTML?',opts:['<link>','<a>','<href>','<url>'],ans:1},
+    {q:'Which CSS property is used to change the text color?',opts:['font-color','text-color','color','foreground'],ans:2},
+    {q:'What does CSS stand for?',opts:['Computer Style Sheets','Creative Style System','Cascading Style Sheets','Colorful Style Sheets'],ans:2},
+    {q:'Which HTML element is used for the largest heading?',opts:['<h6>','<head>','<h1>','<heading>'],ans:2},
+    {q:'Which JavaScript method is used to find an element by ID?',opts:['querySelector()','getElementById()','findById()','getElement()'],ans:1},
+  ]},
+  'Python Programming':{icon:'🐍',color:'#fc5c7d',difficulty:'Intermediate',diffColor:'#f5c842',questions:[
+    {q:'What is the correct way to create a function in Python?',opts:['function myFunc():','def myFunc():','create myFunc():','fun myFunc():'],ans:1},
+    {q:'Which data type is used to store True/False values in Python?',opts:['int','str','bool','float'],ans:2},
+    {q:'What is the output of: print(2**3)?',opts:['6','8','9','5'],ans:1},
+    {q:'Which method adds an item to the end of a list in Python?',opts:['add()','insert()','append()','push()'],ans:2},
+    {q:'What does len("Hello") return?',opts:['4','5','6','Hello'],ans:1},
+  ]},
+  'Database (SQL)':{icon:'🗄️',color:'#5cf4d0',difficulty:'Intermediate',diffColor:'#f5c842',questions:[
+    {q:'Which SQL command is used to retrieve data from a table?',opts:['GET','FETCH','SELECT','RETRIEVE'],ans:2},
+    {q:'What does PRIMARY KEY ensure in a table?',opts:['All values are NULL','All values are unique and not null','Values can repeat','Data is encrypted'],ans:1},
+    {q:'Which SQL clause is used to filter records?',opts:['FILTER','WHERE','HAVING','LIMIT'],ans:1},
+    {q:'What is the full form of DBMS?',opts:['Data Base Managing System','Database Management System','Data Backup Management System','Digital Base Management System'],ans:1},
+    {q:'Which SQL JOIN returns all rows from both tables?',opts:['INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL OUTER JOIN'],ans:3},
+  ]},
+  'Data Structures':{icon:'🔧',color:'#f5c842',difficulty:'Advanced',diffColor:'#fc5c7d',questions:[
+    {q:'What is the time complexity of Binary Search?',opts:['O(n)','O(n²)','O(log n)','O(1)'],ans:2},
+    {q:'Which data structure works on LIFO principle?',opts:['Queue','Stack','Array','Tree'],ans:1},
+    {q:'What is the worst case time complexity of Bubble Sort?',opts:['O(n)','O(n log n)','O(n²)','O(log n)'],ans:2},
+    {q:'Which data structure is used to implement BFS?',opts:['Stack','Queue','Tree','Graph'],ans:1},
+    {q:'What is a linked list?',opts:['A list of arrays','A linear data structure with nodes','A type of tree','A hash table'],ans:1},
+  ]},
+  'Computer Networks':{icon:'🌐',color:'#7c5cfc',difficulty:'Beginner',diffColor:'#5cf4d0',questions:[
+    {q:'What does HTTP stand for?',opts:['HyperText Transfer Protocol','High Transfer Text Protocol','HyperText Transmission Protocol','High Text Transfer Protocol'],ans:0},
+    {q:'Which layer of the OSI model handles routing?',opts:['Data Link','Transport','Network','Application'],ans:2},
+    {q:'What is the full form of IP in networking?',opts:['Internet Protocol','Internal Program','Interface Point','Intranet Protocol'],ans:0},
+    {q:'Which device connects two different networks?',opts:['Switch','Hub','Router','Bridge'],ans:2},
+    {q:'What is the default port number for HTTPS?',opts:['80','8080','443','21'],ans:2},
+  ]},
+  'General IT':{icon:'💡',color:'#fc5c7d',difficulty:'Beginner',diffColor:'#5cf4d0',questions:[
+    {q:'What does RAM stand for?',opts:['Random Access Memory','Read Access Memory','Rapid Access Memory','Remote Access Memory'],ans:0},
+    {q:'Which generation of computers used transistors?',opts:['First','Second','Third','Fourth'],ans:1},
+    {q:'What does CPU stand for?',opts:['Central Program Unit','Computer Processing Unit','Central Processing Unit','Core Processing Unit'],ans:2},
+    {q:'Which is NOT an example of an operating system?',opts:['Windows','Linux','Oracle','macOS'],ans:2},
+    {q:'What does GUI stand for?',opts:['Graphical User Interface','General User Input','Graphical Utility Interface','General Unified Interface'],ans:0},
+  ]},
+};
+
+let currentTopic='';
+let currentQuestions=[];
+let qIndex=0;
+let score=0;
+let answered=false;
+let timerInterval=null;
+let timeLeft=30;
+
+// Render topic cards
+const topicGrid=document.getElementById('topicGrid');
+Object.entries(QUIZZES).forEach(([name,data])=>{
+  const card=document.createElement('div');
+  card.className='topic-card';
+  card.innerHTML=`<div class="topic-icon">${data.icon}</div>
+    <div class="topic-title">${name}</div>
+    <div class="topic-info">${data.questions.length} Questions · Multiple Choice</div>
+    <div class="difficulty" style="background:${data.diffColor}22;color:${data.diffColor}">${data.difficulty}</div>`;
+  card.onclick=()=>startQuiz(name);
+  topicGrid.appendChild(card);
+});
+
+function startQuiz(topic){
+  currentTopic=topic;
+  currentQuestions=[...QUIZZES[topic].questions].sort(()=>Math.random()-0.5);
+  qIndex=0;score=0;
+  document.getElementById('topicView').style.display='none';
+  document.getElementById('resultView').style.display='none';
+  document.getElementById('quizView').style.display='block';
+  document.getElementById('quizTopicName').textContent='🧠 '+topic;
+  loadQuestion();
+}
+
+function loadQuestion(){
+  answered=false;
+  clearInterval(timerInterval);
+  timeLeft=30;
+  document.getElementById('timerDisplay').textContent='⏱ 30s';
+  document.getElementById('timerDisplay').style.color='var(--gold)';
+
+  const q=currentQuestions[qIndex];
+  document.getElementById('qNum').textContent=`Question ${qIndex+1} of ${currentQuestions.length}`;
+  document.getElementById('qProgressFill').style.width=((qIndex/currentQuestions.length)*100)+'%';
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qFeedback').textContent='';
+  document.getElementById('nextBtn').style.display='none';
+
+  const opts=document.getElementById('qOptions');
+  opts.innerHTML=q.opts.map((o,i)=>`<button class="opt" onclick="selectAns(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
+
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('timerDisplay').textContent='⏱ '+timeLeft+'s';
+    if(timeLeft<=10) document.getElementById('timerDisplay').style.color='var(--accent2)';
+    if(timeLeft<=0){clearInterval(timerInterval);autoSkip();}
+  },1000);
+}
+
+function selectAns(i){
+  if(answered)return;
+  answered=true;
+  clearInterval(timerInterval);
+  const q=currentQuestions[qIndex];
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach((el,idx)=>{
+    el.disabled=true;
+    if(idx===q.ans) el.classList.add('correct');
+    else if(idx===i&&idx!==q.ans) el.classList.add('wrong');
+  });
+  const isCorrect=i===q.ans;
+  if(isCorrect) score++;
+  const fb=document.getElementById('qFeedback');
+  fb.textContent=isCorrect?'✅ Correct! Well done!':'❌ Wrong! Correct answer: '+q.opts[q.ans];
+  fb.style.color=isCorrect?'var(--accent3)':'var(--accent2)';
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function autoSkip(){
+  if(answered)return;
+  answered=true;
+  const q=currentQuestions[qIndex];
+  document.querySelectorAll('.opt').forEach((el,idx)=>{
+    el.disabled=true;
+    if(idx===q.ans)el.classList.add('correct');
+  });
+  const fb=document.getElementById('qFeedback');
+  fb.textContent='⏰ Time up! Correct: '+q.opts[q.ans];
+  fb.style.color='var(--accent2)';
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function nextQ(){
+  qIndex++;
+  if(qIndex<currentQuestions.length){loadQuestion();}
+  else{showResult();}
+}
+
+function showResult(){
+  clearInterval(timerInterval);
+  const pct=Math.round((score/currentQuestions.length)*100);
+  const results=JSON.parse(localStorage.getItem('ln_quiz_results')||'[]');
+  results.push({topic:currentTopic,score:pct,date:new Date().toLocaleDateString()});
+  localStorage.setItem('ln_quiz_results',JSON.stringify(results));
+
+  document.getElementById('quizView').style.display='none';
+  const rv=document.getElementById('resultView');
+  rv.style.display='block';
+
+  let emoji='😕',title='Keep Practicing!';
+  if(pct>=80){emoji='🏆';title='Excellent Work!';}
+  else if(pct>=60){emoji='👏';title='Good Job!';}
+  else if(pct>=40){emoji='💪';title='Getting There!';}
+
+  document.getElementById('resultEmoji').textContent=emoji;
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultScore').textContent=pct+'%';
+  document.getElementById('resultSub').textContent=`You got ${score} out of ${currentQuestions.length} questions correct in ${currentTopic}`;
+}
+
+function retryQuiz(){
+  document.getElementById('resultView').style.display='none';
+  startQuiz(currentTopic);
+}
+
+function backToTopics(){
+  clearInterval(timerInterval);
+  document.getElementById('resultView').style.display='none';
+  document.getElementById('quizView').style.display='none';
+  document.getElementById('topicView').style.display='block';
+  renderHistory();
+}
+
+function renderHistory(){
+  const results=JSON.parse(localStorage.getItem('ln_quiz_results')||'[]');
+  const hs=document.getElementById('historySection');
+  const hl=document.getElementById('historyList');
+  if(results.length===0){hs.style.display='none';return;}
+  hs.style.display='block';
+  hl.innerHTML=results.slice(-5).reverse().map(r=>`
+    <div class="hist-item">
+      <div><div class="hist-topic">${r.topic}</div><div style="font-size:0.75rem;color:var(--muted)">${r.date}</div></div>
+      <div class="hist-score" style="color:${r.score>=80?'var(--accent3)':r.score>=60?'var(--gold)':'var(--accent2)'}">${r.score}%</div>
+    </div>`).join('');
+}
+
+function logout(){localStorage.removeItem('ln_user');window.location.href='login.html';}
+renderHistory();
+</script>
+</body>
+</html>

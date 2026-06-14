@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Learnify – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0a0a0f;--surface:#13131a;--card:#1a1a26;--border:#2a2a3d;--accent:#7c5cfc;--accent2:#fc5c7d;--accent3:#5cf4d0;--gold:#f5c842;--text:#eeeef5;--muted:#8888aa;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;}
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 0;position:fixed;top:0;left:0;height:100vh;z-index:50;}
+.logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;padding:0 1.5rem;margin-bottom:2rem;}
+.nav-item{display:flex;align-items:center;gap:0.8rem;padding:0.75rem 1.5rem;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;transition:all 0.2s;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover,.nav-item.active{background:rgba(124,92,252,0.1);color:var(--text);border-right:3px solid var(--accent);}
+.nav-item .icon{font-size:1.1rem;width:24px;text-align:center;}
+.nav-sep{height:1px;background:var(--border);margin:1rem 1.5rem;}
+.sidebar-user{margin-top:auto;padding:1rem 1.5rem;display:flex;align-items:center;gap:0.8rem;border-top:1px solid var(--border);}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;flex-shrink:0;}
+.user-name{font-size:0.85rem;font-weight:600;}
+.user-role{font-size:0.75rem;color:var(--muted);}
+/* MAIN */
+.main{margin-left:240px;flex:1;padding:2rem;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;}
+.page-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;}
+.btn{padding:0.5rem 1.2rem;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:600;transition:all 0.2s;text-decoration:none;display:inline-block;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.5rem;}
+.stat-label{font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em;}
+.stat-val{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;}
+.stat-sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem;}
+.stat-bar{height:4px;border-radius:2px;background:var(--border);margin-top:0.8rem;overflow:hidden;}
+.stat-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+/* SECTIONS */
+.section-title{font-size:1rem;font-weight:700;margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center;}
+.section-title a{font-size:0.8rem;color:var(--accent);text-decoration:none;font-weight:500;}
+/* ENROLLED COURSES */
+.enrolled-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.2rem;margin-bottom:2rem;}
+.course-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all 0.2s;cursor:pointer;}
+.course-card:hover{transform:translateY(-3px);border-color:var(--accent);}
+.course-thumb{height:100px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.course-body{padding:1rem;}
+.course-cat{font-size:0.7rem;color:var(--accent);font-weight:700;text-transform:uppercase;margin-bottom:0.3rem;}
+.course-title{font-size:0.9rem;font-weight:700;margin-bottom:0.8rem;}
+.progress-wrap{margin-bottom:0.5rem;}
+.progress-label{display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-bottom:0.3rem;}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.continue-btn{margin-top:0.8rem;width:100%;padding:0.5rem;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.continue-btn:hover{background:var(--accent);color:#fff;}
+/* ACTIVITY */
+.activity-list{display:flex;flex-direction:column;gap:0.8rem;}
+.activity-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;}
+.act-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.act-text{flex:1;font-size:0.87rem;}
+.act-time{font-size:0.75rem;color:var(--muted);}
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:3rem;color:var(--muted);}
+.empty-state .emoji{font-size:3rem;margin-bottom:1rem;}
+.empty-state p{margin-bottom:1.2rem;}
+/* RESPONSIVE */
+@media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;padding:1rem;}.stats-grid{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">E-Learning System</div>
+  <a class="nav-item active" href="dashboard.html"><span class="icon">🏠</span> Dashboard</a>
+  <a class="nav-item" href="courses.html"><span class="icon">📚</span> All Courses</a>
+  <a class="nav-item" href="quiz.html"><span class="icon">🧠</span> Quizzes</a>
+  <a class="nav-item" href="certificate.html"><span class="icon">🏆</span> Certificates</a>
+  <div class="nav-sep"></div>
+  <a class="nav-item" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <button class="nav-item" onclick="logout()"><span class="icon">🚪</span> Logout</button>
+  <div class="sidebar-user" id="sidebarUser"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div style="color:var(--muted);font-size:0.85rem;margin-bottom:0.2rem" id="greet">Good morning!</div>
+      <div class="page-title" id="dashTitle">Dashboard</div>
+    </div>
+    <a href="courses.html" class="btn btn-primary">+ Enroll New Course</a>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Enrolled Courses</div>
+      <div class="stat-val" id="statEnrolled">0</div>
+      <div class="stat-sub">Active learner</div>
+      <div class="stat-bar"><div class="stat-fill" id="statEnrolledBar" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Quizzes Taken</div>
+      <div class="stat-val" id="statQuizzes">0</div>
+      <div class="stat-sub">Keep practicing!</div>
+      <div class="stat-bar"><div class="stat-fill" style="width:30%;background:linear-gradient(90deg,var(--accent2),var(--accent))"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Quiz Score</div>
+      <div class="stat-val" id="statScore">-</div>
+      <div class="stat-sub">Out of 100</div>
+      <div class="stat-bar"><div class="stat-fill" id="scoreBar" style="width:0%;background:linear-gradient(90deg,var(--accent3),var(--accent))"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Certificates</div>
+      <div class="stat-val" id="statCerts">0</div>
+      <div class="stat-sub">Earned so far</div>
+      <div class="stat-bar"><div class="stat-fill" style="width:10%;background:linear-gradient(90deg,var(--gold),var(--accent2))"></div></div>
+    </div>
+  </div>
+
+  <!-- MY COURSES -->
+  <div class="section-title">
+    <span>📖 My Enrolled Courses</span>
+    <a href="courses.html">Browse all →</a>
+  </div>
+  <div id="enrolledGrid" class="enrolled-grid"></div>
+
+  <!-- RECENT ACTIVITY -->
+  <div class="section-title" style="margin-top:1.5rem">
+    <span>⚡ Recent Activity</span>
+  </div>
+  <div id="activityList" class="activity-list"></div>
+</div>
+
+<script>
+// Auth guard
+const user = JSON.parse(localStorage.getItem('ln_user')||'null');
+if(!user) window.location.href='login.html';
+
+// Greet
+const h = new Date().getHours();
+document.getElementById('greet').textContent = h<12?'Good morning, '+user.name+'! ☀️':h<17?'Good afternoon, '+user.name+'! 👋':'Good evening, '+user.name+'! 🌙';
+document.getElementById('dashTitle').textContent = 'Welcome back!';
+
+// Sidebar user
+document.getElementById('sidebarUser').innerHTML=`<div class="avatar">${user.name[0]}</div><div><div class="user-name">${user.name}</div><div class="user-role">${user.role||'Student'}</div></div>`;
+
+// All courses data
+const ALL_COURSES=[
+  {id:1,icon:'💻',color:'#7c5cfc22',cat:'Web Dev',title:'Full Stack Web Development',lessons:42,hours:28,rating:'4.9',price:'Free'},
+  {id:2,icon:'🐍',color:'#fc5c7d22',cat:'Programming',title:'Python for Beginners to Pro',lessons:38,hours:22,rating:'4.8',price:'₹299'},
+  {id:3,icon:'🗄️',color:'#5cf4d022',cat:'Database',title:'DBMS & SQL Mastery',lessons:30,hours:18,rating:'4.7',price:'Free'},
+  {id:4,icon:'📱',color:'#f5c84222',cat:'Mobile Dev',title:'Android App Development',lessons:50,hours:35,rating:'4.8',price:'₹399'},
+  {id:5,icon:'🤖',color:'#7c5cfc22',cat:'AI & ML',title:'Machine Learning with Python',lessons:60,hours:45,rating:'4.9',price:'₹499'},
+  {id:6,icon:'🎨',color:'#fc5c7d22',cat:'Design',title:'UI/UX Design Fundamentals',lessons:25,hours:15,rating:'4.6',price:'Free'},
+];
+
+function getEnrolled(){try{return JSON.parse(localStorage.getItem('ln_enrolled')||'[]');}catch(e){return[];}}
+function getProgress(){try{return JSON.parse(localStorage.getItem('ln_progress')||'{}');}catch(e){return{};}}
+function getQuizResults(){try{return JSON.parse(localStorage.getItem('ln_quiz_results')||'[]');}catch(e){return[];}}
+
+const enrolled=getEnrolled();
+const progress=getProgress();
+const quizResults=getQuizResults();
+
+// Stats
+document.getElementById('statEnrolled').textContent=enrolled.length;
+document.getElementById('statEnrolledBar').style.width=Math.min(enrolled.length*20,100)+'%';
+document.getElementById('statQuizzes').textContent=quizResults.length;
+const avgScore=quizResults.length?Math.round(quizResults.reduce((a,b)=>a+b.score,0)/quizResults.length):null;
+document.getElementById('statScore').textContent=avgScore!==null?avgScore+'%':'-';
+document.getElementById('scoreBar').style.width=(avgScore||0)+'%';
+const certs=enrolled.filter(id=>(progress[id]||0)>=100).length;
+document.getElementById('statCerts').textContent=certs;
+
+// Enrolled courses
+const grid=document.getElementById('enrolledGrid');
+if(enrolled.length===0){
+  grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="emoji">📚</div><p>You haven't enrolled in any courses yet.</p><a href="courses.html" class="btn btn-primary">Browse Courses</a></div>`;
+}else{
+  enrolled.forEach(id=>{
+    const c=ALL_COURSES.find(x=>x.id===id);
+    if(!c)return;
+    const pct=progress[id]||0;
+    const card=document.createElement('div');
+    card.className='course-card';
+    card.innerHTML=`
+      <div class="course-thumb" style="background:${c.color}">${c.icon}</div>
+      <div class="course-body">
+        <div class="course-cat">${c.cat}</div>
+        <div class="course-title">${c.title}</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Progress</span><span>${pct}%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <button class="continue-btn" onclick="continueCourse(${c.id})">
+          ${pct===0?'Start Course →':pct>=100?'✅ Completed':'Continue →'}
+        </button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// Activity
+const acts=document.getElementById('activityList');
+const activities=[];
+quizResults.slice(-3).reverse().forEach(r=>activities.push({icon:'🧠',bg:'rgba(124,92,252,0.15)',text:`Scored <strong>${r.score}%</strong> in ${r.topic} Quiz`,time:r.date}));
+enrolled.slice(-3).reverse().forEach(id=>{const c=ALL_COURSES.find(x=>x.id===id);if(c)activities.push({icon:'📚',bg:'rgba(92,244,208,0.15)',text:`Enrolled in <strong>${c.title}</strong>`,time:'Recently'});});
+if(activities.length===0){acts.innerHTML=`<div class="empty-state"><div class="emoji">⚡</div><p>No activity yet. Start a course or take a quiz!</p></div>`;}
+else activities.slice(0,4).forEach(a=>{
+  const el=document.createElement('div');el.className='activity-item';
+  el.innerHTML=`<div class="act-icon" style="background:${a.bg}">${a.icon}</div><div class="act-text">${a.text}</div><div class="act-time">${a.time}</div>`;
+  acts.appendChild(el);
+});
+
+function continueCourse(id){
+  // Update progress a bit
+  const p=getProgress();
+  if((p[id]||0)<100) p[id]=Math.min((p[id]||0)+20,100);
+  localStorage.setItem('ln_progress',JSON.stringify(p));
+  window.location.href='courses.html?id='+id;
+}
+
+function logout(){
+  localStorage.removeItem('ln_user');
+  window.location.href='login.html';
+}
+</script>
+</body>
+</html>

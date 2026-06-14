@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>E-Learning System – Certificates</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0a0a0f;--surface:#13131a;--card:#1a1a26;--border:#2a2a3d;--accent:#7c5cfc;--accent2:#fc5c7d;--accent3:#5cf4d0;--gold:#f5c842;--text:#eeeef5;--muted:#8888aa;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 0;position:fixed;top:0;left:0;height:100vh;z-index:50;}
+.logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;padding:0 1.5rem;margin-bottom:2rem;}
+.nav-item{display:flex;align-items:center;gap:0.8rem;padding:0.75rem 1.5rem;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;transition:all 0.2s;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover,.nav-item.active{background:rgba(124,92,252,0.1);color:var(--text);border-right:3px solid var(--accent);}
+.nav-item .icon{font-size:1.1rem;width:24px;text-align:center;}
+.nav-sep{height:1px;background:var(--border);margin:1rem 1.5rem;}
+.sidebar-user{margin-top:auto;padding:1rem 1.5rem;display:flex;align-items:center;gap:0.8rem;border-top:1px solid var(--border);}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;flex-shrink:0;}
+.main{margin-left:240px;flex:1;padding:2rem;}
+.page-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;margin-bottom:0.3rem;}
+
+.certs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;margin-top:1.5rem;}
+
+/* CERTIFICATE CARD */
+.cert-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all 0.25s;}
+.cert-card:hover{transform:translateY(-3px);border-color:var(--gold);}
+.cert-preview{background:linear-gradient(135deg,#1a0a2e,#0a1a2e);padding:1.5rem;position:relative;border-bottom:1px solid var(--border);}
+.cert-preview::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(124,92,252,0.03) 0px,rgba(124,92,252,0.03) 1px,transparent 1px,transparent 10px);}
+.cert-inner{border:2px solid rgba(245,200,66,0.4);border-radius:8px;padding:1.2rem;text-align:center;position:relative;z-index:1;}
+.cert-logo{font-family:'Playfair Display',serif;font-size:1rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.4rem;}
+.cert-title-small{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.6rem;}
+.cert-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--gold);margin-bottom:0.3rem;}
+.cert-course{font-size:0.78rem;color:var(--text);margin-bottom:0.5rem;}
+.cert-seal{font-size:1.5rem;}
+.cert-body{padding:1.2rem;}
+.cert-meta{display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-bottom:1rem;}
+.cert-actions{display:flex;gap:0.6rem;}
+.btn{padding:0.5rem 1rem;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:600;transition:all 0.2s;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#e6a817);color:#000;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+
+/* LOCKED */
+.locked-card{background:var(--card);border:1px dashed var(--border);border-radius:16px;padding:2rem;text-align:center;opacity:0.6;}
+.locked-icon{font-size:2rem;margin-bottom:0.8rem;}
+.locked-title{font-weight:600;margin-bottom:0.4rem;}
+.locked-sub{font-size:0.82rem;color:var(--muted);}
+
+/* CERT MODAL (printable) */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.cert-full{background:#fff;color:#1a1a2e;width:700px;max-width:95vw;border-radius:8px;padding:3rem;position:relative;text-align:center;font-family:'DM Sans',sans-serif;}
+.cf-border{border:4px solid #7c5cfc;border-radius:4px;padding:2rem;position:relative;}
+.cf-corner{position:absolute;width:30px;height:30px;border-color:#f5c842;border-style:solid;}
+.cf-tl{top:-2px;left:-2px;border-width:3px 0 0 3px;}
+.cf-tr{top:-2px;right:-2px;border-width:3px 3px 0 0;}
+.cf-bl{bottom:-2px;left:-2px;border-width:0 0 3px 3px;}
+.cf-br{bottom:-2px;right:-2px;border-width:0 3px 3px 0;}
+.cf-logo{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;background:linear-gradient(135deg,#7c5cfc,#fc5c7d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.3rem;}
+.cf-sub{font-size:0.75rem;color:#8888aa;text-transform:uppercase;letter-spacing:0.15em;margin-bottom:1.5rem;}
+.cf-certifies{font-size:0.85rem;color:#666;margin-bottom:0.4rem;}
+.cf-name{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:#1a1a2e;border-bottom:3px solid #f5c842;padding-bottom:0.4rem;display:inline-block;margin-bottom:1rem;}
+.cf-completed{font-size:0.85rem;color:#666;margin-bottom:0.4rem;}
+.cf-course{font-size:1.3rem;font-weight:700;color:#7c5cfc;margin-bottom:1.5rem;}
+.cf-seal{font-size:3rem;margin-bottom:1.2rem;}
+.cf-details{display:flex;justify-content:space-between;font-size:0.75rem;color:#999;border-top:1px solid #eee;padding-top:1rem;margin-top:0.5rem;}
+.close-cert{position:absolute;top:1rem;right:1rem;background:#eee;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+.print-btn{margin-top:1.5rem;padding:0.7rem 2rem;border-radius:10px;border:none;background:linear-gradient(135deg,#7c5cfc,#fc5c7d);color:#fff;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;}
+
+@media print{.overlay{display:none!important;}.cert-full{box-shadow:none;}}
+@media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;padding:1rem;}}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="logo">E-Learning System</div>
+  <a class="nav-item" href="dashboard.html"><span class="icon">🏠</span> Dashboard</a>
+  <a class="nav-item" href="courses.html"><span class="icon">📚</span> All Courses</a>
+  <a class="nav-item" href="quiz.html"><span class="icon">🧠</span> Quizzes</a>
+  <a class="nav-item active" href="certificate.html"><span class="icon">🏆</span> Certificates</a>
+  <div class="nav-sep"></div>
+  <a class="nav-item" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <button class="nav-item" onclick="logout()"><span class="icon">🚪</span> Logout</button>
+  <div class="sidebar-user" id="sidebarUser"></div>
+</div>
+
+<div class="main">
+  <div class="page-title">🏆 My Certificates</div>
+  <div style="color:var(--muted);font-size:0.88rem">Complete a course to earn your certificate</div>
+  <div class="certs-grid" id="certsGrid"></div>
+</div>
+
+<!-- CERTIFICATE MODAL -->
+<div class="overlay" id="overlay" onclick="closeIfBg(event)">
+  <div class="cert-full" id="certFull">
+    <button class="close-cert" onclick="closeOverlay()">✕</button>
+    <div class="cf-border">
+      <div class="cf-corner cf-tl"></div><div class="cf-corner cf-tr"></div>
+      <div class="cf-corner cf-bl"></div><div class="cf-corner cf-br"></div>
+      <div class="cf-logo">Learnify</div>
+      <div class="cf-sub">Online Learning Platform</div>
+      <div class="cf-certifies">This is to certify that</div>
+      <div class="cf-name" id="cfName"></div>
+      <div class="cf-completed">has successfully completed the course</div>
+      <div class="cf-course" id="cfCourse"></div>
+      <div class="cf-seal">🏆</div>
+      <div class="cf-details">
+        <span>Issued by: HIMT, Greater Noida</span>
+        <span id="cfDate"></span>
+        <span id="cfId"></span>
+      </div>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨️ Print / Download Certificate</button>
+  </div>
+</div>
+
+<script>
+const user=JSON.parse(localStorage.getItem('ln_user')||'null');
+if(!user) window.location.href='login.html';
+document.getElementById('sidebarUser').innerHTML=`<div class="avatar">${user.name[0]}</div><div><div style="font-size:.85rem;font-weight:600">${user.name}</div><div style="font-size:.75rem;color:var(--muted)">${user.role||'Student'}</div></div>`;
+
+const ALL_COURSES=[
+  {id:1,title:'Full Stack Web Development',cat:'Web Dev'},
+  {id:2,title:'Python for Beginners to Pro',cat:'Programming'},
+  {id:3,title:'DBMS & SQL Mastery',cat:'Database'},
+  {id:4,title:'Android App Development',cat:'Mobile Dev'},
+  {id:5,title:'Machine Learning with Python',cat:'AI & ML'},
+  {id:6,title:'UI/UX Design Fundamentals',cat:'Design'},
+  {id:7,title:'Java Programming Complete',cat:'Programming'},
+  {id:8,title:'PHP & MySQL Web Development',cat:'Web Dev'},
+];
+
+function getEnrolled(){try{return JSON.parse(localStorage.getItem('ln_enrolled')||'[]');}catch(e){return[];}}
+function getProgress(){try{return JSON.parse(localStorage.getItem('ln_progress')||'{}');}catch(e){return{};}}
+
+const enrolled=getEnrolled();
+const progress=getProgress();
+const grid=document.getElementById('certsGrid');
+
+if(enrolled.length===0){
+  grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">
+    <div style="font-size:3rem;margin-bottom:1rem">📚</div>
+    <p style="margin-bottom:1rem">Enroll in courses to earn certificates</p>
+    <a href="courses.html" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:0.7rem 1.5rem;border-radius:10px;text-decoration:none;font-weight:700">Browse Courses</a>
+  </div>`;
+} else {
+  enrolled.forEach(id=>{
+    const c=ALL_COURSES.find(x=>x.id===id);
+    if(!c) return;
+    const pct=progress[id]||0;
+    const done=pct>=100;
+    const certId='LRN-'+id+'-'+Math.random().toString(36).substr(2,6).toUpperCase();
+
+    if(done){
+      const card=document.createElement('div');
+      card.className='cert-card';
+      card.innerHTML=`
+        <div class="cert-preview">
+          <div class="cert-inner">
+            <div class="cert-logo">Learnify</div>
+            <div class="cert-title-small">Certificate of Completion</div>
+            <div class="cert-name">${user.name}</div>
+            <div class="cert-course">${c.title}</div>
+            <div class="cert-seal">🏆</div>
+          </div>
+        </div>
+        <div class="cert-body">
+          <div class="cert-meta">
+            <span>📅 ${new Date().toLocaleDateString()}</span>
+            <span>ID: LRN-${id}-CERT</span>
+          </div>
+          <div class="cert-actions">
+            <button class="btn btn-gold" onclick="viewCert(${id},'${c.title}','${certId}')">🏆 View Certificate</button>
+            <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    } else {
+      const card=document.createElement('div');
+      card.className='locked-card';
+      card.innerHTML=`
+        <div class="locked-icon">🔒</div>
+        <div class="locked-title">${c.title}</div>
+        <div class="locked-sub">Complete the course to unlock certificate</div>
+        <div style="margin-top:1rem;background:var(--border);border-radius:4px;height:6px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px"></div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.4rem">${pct}% complete · <a href="courses.html" style="color:var(--accent)">Continue →</a></div>`;
+      grid.appendChild(card);
+    }
+  });
+
+  // Add demo completed cert for Neha if nothing completed
+  const hasCompleted=enrolled.some(id=>(progress[id]||0)>=100);
+  if(!hasCompleted && enrolled.length>0){
+    const c=ALL_COURSES.find(x=>x.id===enrolled[0]);
+    if(c){
+      const card=document.createElement('div');
+      card.className='cert-card';
+      const fakeId='LRN-DEMO-'+Math.random().toString(36).substr(2,6).toUpperCase();
+      card.innerHTML=`
+        <div class="cert-preview">
+          <div class="cert-inner">
+            <div class="cert-logo">Learnify</div>
+            <div class="cert-title-small">Certificate of Completion</div>
+            <div class="cert-name">${user.name}</div>
+            <div class="cert-course">${c.title}</div>
+            <div class="cert-seal">🏆</div>
+          </div>
+        </div>
+        <div class="cert-body">
+          <div class="cert-meta">
+            <span>📅 ${new Date().toLocaleDateString()}</span>
+            <span>Sample Certificate</span>
+          </div>
+          <div class="cert-actions">
+            <button class="btn btn-gold" onclick="viewCert(${c.id},'${c.title}','${fakeId}')">🏆 View Certificate</button>
+            <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
+          </div>
+        </div>`;
+      grid.prepend(card);
+    }
+  }
+}
+
+function viewCert(id,title,certId){
+  document.getElementById('cfName').textContent=user.name;
+  document.getElementById('cfCourse').textContent=title;
+  document.getElementById('cfDate').textContent='Date: '+new Date().toLocaleDateString();
+  document.getElementById('cfId').textContent='Cert ID: '+certId;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeOverlay(){document.getElementById('overlay').classList.remove('open');}
+function closeIfBg(e){if(e.target.id==='overlay')closeOverlay();}
+function logout(){localStorage.removeItem('ln_user');window.location.href='login.html';}
+</script>
+</body>
+</html>
